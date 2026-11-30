@@ -1,7 +1,7 @@
 """印刷向きの STL を、使用時の向き（+Z が生地側、リム上端が Z0）に戻す。
 
 usage: python3 to_use.py dims.json 入力.stl 出力.stl
-.scad の print_half / print_anchor / print_grip の逆変換をかける。キャップは印刷向きのまま
+.scad の print_half の逆変換をかける。キャップは印刷向きのまま
 """
 import json
 import struct
@@ -51,13 +51,6 @@ def main():
     elif name in ('half_a', 'half_b'):
         # print_half（縦）：translate([0, 0, -body_bot_z])
         p[:, 2] += d['body_bot_z']
-    elif name == 'anchor':
-        # print_anchor：translate([0, -(bar_h + peg_len) / 2, bar_w / 2]) rotate([90, 0, 0])
-        p = (p - [0, -(d['bar_h'] + d['peg_len']) / 2, d['bar_w'] / 2]) @ rot_x(-90).T
-    elif name == 'grip':
-        # print_grip：rotate([180, 0, 0]) translate([0, 0, -grip_top_z])
-        p = p @ rot_x(-180).T
-        p[:, 2] += d['grip_top_z']
     write_stl(dst, p)
     print(f'{name}: z {p[:, 2].min():.2f} .. {p[:, 2].max():.2f}')
 
