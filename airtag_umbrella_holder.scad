@@ -32,6 +32,7 @@ pocket_up_w = 6.6;    // 上の楕円の幅。天井の平らな所は Ø(pocket
 clr          = 0.2;   // 円盤まわりの片側すき間（0.2 で縁も中央もぴったり固定できた実績あり）
 pocket_clr_d = 0.5;   // AirTag ポケットの直径方向すき間
 pocket_clr_h = 0.3;   // AirTag ポケットの高さ方向すき間
+pocket_fit   = 0;     // ポケットの内面を、上下の楕円の形のまま全周で内側へ寄せる量（AirTag のまわりのすき間がこの分だけ減る）。下の開口の径は変えない
 thread_clr   = 0.5;   // ねじの半径方向すき間（0.35 では試し刷りで回すのがきつかった）
 thread_aclr  = 0.25;  // ねじの軸方向すき間（片側）
 
@@ -209,7 +210,14 @@ module pocket_profile() {
         up,                                          // 一番太い所から天井へ
         [[0, body_bot_z + pocket_h]]));
 }
-module pocket_void() rotate_extrude() pocket_profile();
+module pocket_void() rotate_extrude() union() {
+    offset(delta = -pocket_fit) pocket_profile();
+    if (pocket_fit > 0) {
+        // 内側へ寄せると中心軸と下の開口からも離れるので、そこを埋め戻す
+        translate([0, body_bot_z - 1]) square([pocket_fit + 0.01, pocket_h + 1 - pocket_fit]);
+        translate([0, body_bot_z - 1]) square([pocket_open_d / 2, 1 + pocket_fit + 0.01]);
+    }
+}
 
 module disc_cavity() {
     rotate_extrude() disc_profile(cavity_bot_z, dome_R_eff, ledge_z, cavity_r, clr);
