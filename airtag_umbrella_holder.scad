@@ -21,7 +21,7 @@ airtag_d = 31.9;   // 直径・厚さは Apple の技術仕様の値。寸法図
 airtag_h = 8.0;
 // ポケットの断面：一番太い所（Ø pocket_d）の上下を、四分の一の楕円で AirTag に沿って狭める。
 // Apple の寸法図の断面を、白い面とステンレスの面のどちらを下にしても入るように包んだ形。すき間は、
-// 一番太い所のまわりで 0.25、それ以外で 0.4 以上（README の「AirTag の寸法と出典」を参照）。
+// 一番太い所のまわりで 0.25、それ以外で 0.4 以上（README の「AirTag の寸法と出典」を参照）。実際のすき間は、ここから pocket_fit を引いた値。
 // 幅を 0 にするとその側は円柱に戻り、幅を減らすほどポケットが広がる
 pocket_lo_h = 4.35;   // 下の楕円の高さ（ポケットの底から、一番太い所の始まりまで）
 pocket_lo_w = 3.2;    // 下の楕円の幅。下の開口は Ø(pocket_d - 2 × pocket_lo_w) = 26。キャップの窓より狭くしない
@@ -32,6 +32,8 @@ pocket_up_w = 6.6;    // 上の楕円の幅。天井の平らな所は Ø(pocket
 clr          = 0.2;   // 円盤まわりの片側すき間（0.2 で縁も中央もぴったり固定できた実績あり）
 pocket_clr_d = 0.5;   // AirTag ポケットの直径方向すき間
 pocket_clr_h = 0.3;   // AirTag ポケットの高さ方向すき間
+pocket_fit   = 0.15;  // ポケットの内面を、上下の楕円の形のまま全周で内側へ寄せる量（AirTag のまわりのすき間がこの分だけ減る）。下の開口の径は変えない。
+                      // 0 では振るとカタカタ鳴った。A1 mini ＋ PLA の試し刷りで、0.15 なら左右が閉じて鳴らなかった
 thread_clr   = 0.5;   // ねじの半径方向すき間（0.35 では試し刷りで回すのがきつかった）
 thread_aclr  = 0.25;  // ねじの軸方向すき間（片側）
 
@@ -41,7 +43,7 @@ upper_wall   = 1.6;   // 円盤まわりの肉厚
 partition_t  = 1.0;   // 円盤と AirTag の仕切り（中央の厚み）
 
 /* [ねじ] */
-thread_major_d = 37;   // ポケットとねじの谷の間の肉厚は (thread_major_d - 2 × thread_depth - ポケット径) / 2 = 0.9。ポケットの角を丸めたので、この薄さになるのは高さ 3.8mm の帯だけ
+thread_major_d = 37;   // ポケットとねじの谷の間の肉厚は (thread_major_d - 2 × thread_depth - ポケット径) / 2 = 0.9（pocket_fit の分だけ厚くなる）。ポケットの角を丸めたので、この薄さになるのは高さ 3.8mm の帯だけ
 thread_pitch   = 3;
 thread_depth   = 1.4;
 crest_w        = 1.0;  // 山頂の幅
@@ -209,7 +211,14 @@ module pocket_profile() {
         up,                                          // 一番太い所から天井へ
         [[0, body_bot_z + pocket_h]]));
 }
-module pocket_void() rotate_extrude() pocket_profile();
+module pocket_void() rotate_extrude() union() {
+    offset(delta = -pocket_fit) pocket_profile();
+    if (pocket_fit > 0) {
+        // 内側へ寄せると中心軸と下の開口からも離れるので、そこを埋め戻す
+        translate([0, body_bot_z - 1]) square([pocket_fit + 0.01, pocket_h + 1 - pocket_fit]);
+        translate([0, body_bot_z - 1]) square([pocket_open_d / 2, 1 + pocket_fit + 0.01]);
+    }
+}
 
 module disc_cavity() {
     rotate_extrude() disc_profile(cavity_bot_z, dome_R_eff, ledge_z, cavity_r, clr);
@@ -319,7 +328,7 @@ module print_half(side)
             translate([0, 0, -(body_bot_z + lip_h) / 2]) half(side);  // ねじの軸方向の中央を原点に
     else
         translate([0, 0, -body_bot_z]) half(side);                // 使用時の向きのまま、ポケットの開口を z=0 に
-echo(str("外径：キャップ Ø", cap_od, "、ねじ Ø", thread_major_d, "、円盤まわり Ø", upper_od, "。ポケットとねじの谷の間の肉厚は最小 ", (minor_d - pocket_d) / 2, " mm、ポケットの下の開口 Ø", pocket_open_d));
+echo(str("外径：キャップ Ø", cap_od, "、ねじ Ø", thread_major_d, "、円盤まわり Ø", upper_od, "。ポケットとねじの谷の間の肉厚は最小 ", (minor_d - pocket_d) / 2 + pocket_fit, " mm、ポケットの下の開口 Ø", pocket_open_d));
 echo(str("裾：高さ ", skirt_bot_z, " で Ø", cap_od, "、", skirt_top_z, " で Ø", upper_od, "。キャップの上端との間 ", skirt_bot_z - cap_top_z, " mm。取っ手付きキャップの高さ ", handle_floor + cap_inner_h, " mm"));
 
 if (part == "assembly") {
