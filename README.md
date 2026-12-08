@@ -227,7 +227,7 @@ Cura のプロファイル「Standard Quality」を元に、次のように設�
 | 壁ループ数（Strength → Wall loops） | 4（初期値は 2） | ねじ部や壁（肉厚 1.2〜1.6mm）をソリッドにする |
 | インフィル密度（Strength → Sparse infill density） | 初期値のまま | 壁 4 本で部品のほとんどが埋まり、インフィルはほとんど効かない |
 | サポート（Support → Enable support） | `half_a` / `half_b` / `gauge` だけオン。タイプ（Type）は tree(auto)、ビルドプレート上のみ（On build plate only）をオン | ポケットの天井を支える。キャップはオフ（逆さに刷るときは下記） |
-| エレファントフット補正（Quality → Elephant foot compensation） | 初期値のまま（0.15mm 前後） | Cura の初期層水平展開に当たる。プリセットに最初から入っている |
+| エレファントフット補正（Quality → Elephant foot compensation） | 初期値のまま（このプリセットでは 0mm） | Cura の初期層水平展開に当たる。0mm のまま刷って、取っ手付きキャップが最後まで締まった。1 層目がつぶれて広がり、ねじの下端やキャップの底のふちが太って締まりにくいときは、0.1〜0.15mm にする |
 | 向き | STL のまま | どの STL も印刷向きに配置済み（キャップを逆さに刷るときは下記） |
 
 - 挟みパーツとほかの部品を同じプレートに並べるときは、プロセス設定パネル上部の切り替えを「Global」から「Objects」にして、サポートを挟みパーツだけでオンにします。
