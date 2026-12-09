@@ -4,7 +4,7 @@ part = "none";
 
 echo(str("DIMS{",
     "\"body_bot_z\":", body_bot_z, ",\"lip_h\":", lip_h,
-    ",\"handle_floor\":", handle_floor,
+    ",\"cap_floor\":", cap_floor,
     ",\"cap_inner_h\":", cap_inner_h, ",\"thread_pitch\":", thread_pitch,
     ",\"airtag_d\":", airtag_d, ",\"airtag_h\":", airtag_h,
     ",\"half_on_side\":", half_on_side, "}"));

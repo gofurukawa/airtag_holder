@@ -6,7 +6,7 @@
 
 /* [出力する部品] */
 part = "assembly"; // [assembly, half_a, half_b, cap, handle_cap, gauge, print_all]
-use_handle_cap = true;  // assembly と print_all で、通常のキャップの代わりに取っ手付きキャップ（底が厚い）を使う
+use_handle_cap = false; // assembly と print_all で、通常のキャップ（底 2mm）の代わりに取っ手付きキャップ（底 5mm）を使う
 
 /* [傘の実測値] */
 disc_d        = 29.5;  // A 円盤の外径
@@ -39,7 +39,6 @@ thread_aclr  = 0.25;  // ねじの軸方向すき間（片側）
 
 /* [本体] */
 lip_h        = 2.0;   // 爪の上端高さ（リム上端から）
-upper_wall   = 1.6;   // 円盤まわりの肉厚
 partition_t  = 1.0;   // 円盤と AirTag の仕切り（中央の厚み）
 
 /* [ねじ] */
@@ -53,20 +52,20 @@ root_w         = 2.6;  // 山の根元の幅（< ピッチ）
 cap_wall   = 1.2;   // ノズル 0.4mm で 3 本分
 cap_floor  = 2.0;
 window_d   = 26;
-washer_gap = 1.0;  // キャップ上端とねじの上端の間（裾の下の V 溝の大きさも決まる）
+washer_gap = 1.0;  // キャップのめねじの上端と、挟みパーツのおねじの上端の間（挟みパーツの肩の高さも決まる）
 
 /* [取っ手付きキャップ] */
 handle_floor = 5.0;  // 取っ手付きキャップの底の厚さ（通常のキャップは cap_floor）
 
-/* [段差のつなぎ（挟みパーツの裾）] */
-// 挟みパーツの円盤まわり（Ø upper_od）はキャップ（Ø cap_od）より細く、そのままでは握ると手に当たる段差ができる。
-// 挟みパーツの外周に裾を付け、キャップの太さから円盤まわりの太さへ、両端で傾きが 0 になる S 字の曲線でつなぐ。
-// 裾の下面は、キャップの入口の面取りに沿ってから 45°で外へ広がる（縦に刷ってもサポートが要らない）
-skirt_len   = 8;     // 裾の外周が細くなる長さ。最大の傾きは垂直から atan(π/2 × 3.65 / skirt_len) = 36°。0 で裾なし
-skirt_clr   = 0.5;   // 裾の下面と、キャップの入口の面取りの間の横方向のすき間
-cap_top_c   = 0.4;   // キャップ上端の外周の面取り（上端の平らな面は幅 0.94 しかないので 0.6 まで）
-cap_bot_c   = 0.8;   // キャップ下端の外周の面取り（ベッドに接する角なので、丸めずに 45°で面取り）
-top_r       = 0.8;   // 挟みパーツ上端の外周の丸み（上端の平らな面は幅 3.15）
+/* [キャップの筒] */
+// キャップは挟みパーツの上端まで延ばした筒で、挟みパーツの外周を全部覆う。側面にパーツの境目（左右の合わせ目、
+// キャップとの合わせ目）が出ないようにするため。境目は上端の面（傘の生地側）に、細い輪と短い線 2 本で出るだけになる。
+// キャップは下からねじ込み、筒の部分がおねじの上を通るので、筒の内径はめねじの外径（thread_major_d + 2 × thread_clr）。
+// 挟みパーツの円盤まわりは、筒の内面との間に sleeve_clr のすき間を残して、そこまで太らせる
+sleeve_clr   = 0.25;  // 筒の内面と、挟みパーツの円盤まわりの外周の間（半径）。上端の面に見える輪の幅
+shoulder_clr = 0.5;   // 挟みパーツの肩（太らせた所の下面）と、キャップのめねじの上端の面取りの間の横方向のすき間
+cap_top_c    = 0.4;   // キャップ上端の外周の面取り（上端の平らな面は幅 cap_wall = 1.2）
+cap_bot_c    = 0.8;   // キャップ下端の外周の面取り（ベッドに接する角なので、丸めずに 45°で面取り）
 
 /* [位置決めピン（1.75mm フィラメントを流用）] */
 pin_d     = 1.75;
@@ -95,24 +94,25 @@ pocket_h       = airtag_h + pocket_clr_h;
 pocket_open_d  = pocket_d - 2 * pocket_lo_w;  // ポケットの下の開口
 pocket_top_z   = cavity_bot_z - partition_t;
 body_bot_z     = pocket_top_z - pocket_h;
-upper_od       = 2 * cavity_r + 2 * upper_wall;
+sleeve_r       = thread_major_d / 2 + thread_clr;   // キャップの筒の内半径（めねじの外径と同じ）
+upper_od       = 2 * (sleeve_r - sleeve_clr);       // 挟みパーツの円盤まわりの外径
 thread_top_z   = -disc_center_h;
 thread_len     = thread_top_z - body_bot_z;
 minor_d        = thread_major_d - 2 * thread_depth;
 cap_od         = thread_major_d + 2 * thread_clr + 2 * cap_wall;
-cap_inner_h    = thread_len - washer_gap;
-cap_h          = cap_floor + cap_inner_h;
-cap_top_z      = thread_top_z - washer_gap;   // 組み付け後のキャップの上端
-// キャップの入口の面取り（めねじの空間の上端）：高さ cap_top_z - thread_depth で半径 cham_r0、上端で cham_r1
+cap_inner_h    = thread_len - washer_gap;         // キャップのめねじの長さ
+sleeve_h       = lip_h - body_bot_z;              // キャップの底より上の高さ（挟みパーツの下端から上端まで）
+cap_h          = cap_floor + sleeve_h;
+cap_thread_top_z = thread_top_z - washer_gap;     // 組み付け後の、キャップのめねじの上端
+// めねじの上端の面取り：高さ cap_thread_top_z - thread_depth で半径 cham_r0、cap_thread_top_z で筒の内面（sleeve_r）
 cham_r0        = minor_d / 2 + thread_clr;
-cham_r1        = thread_major_d / 2 + thread_clr + 0.3;
-// 裾の下面：面取りから skirt_clr 離れて沿い、上端の高さから 45°で外へ広がって cap_od に達する
-skirt_r1       = cham_r1 - skirt_clr;
-skirt_bot_z    = cap_top_z + (cap_od / 2 - skirt_r1);  // 裾の外周の下端
-skirt_top_z    = skirt_bot_z + skirt_len;              // 裾が円盤まわりの太さに戻る高さ
+cham_r1        = sleeve_r;
+// 挟みパーツの肩の下面：面取りから shoulder_clr 離れて沿い、そのまま円盤まわりの外周（upper_od）まで広がる
+shoulder_top_z = cap_thread_top_z + (upper_od / 2 - (cham_r1 - shoulder_clr));
 assert(pocket_lo_h + pocket_up_h <= pocket_h + 0.001, "ポケットの上下の楕円の高さの合計が、ポケットの高さを超えている");
 assert(pocket_open_d >= window_d - 0.001, "ポケットの下の開口がキャップの窓より狭く、AirTag の音の出る所をふさぐ");
-assert(skirt_len == 0 || skirt_top_z <= lip_h - top_r, "裾が長すぎて、挟みパーツの上端の丸みにかかる（skirt_len を小さくする）");
+assert(shoulder_top_z <= thread_top_z, "挟みパーツの肩が、おねじの上端より上に出る（shoulder_clr を小さくするか washer_gap を大きくする）");
+assert(sleeve_clr > 0 && upper_od > thread_major_d, "挟みパーツの円盤まわりが、おねじより細くなる（sleeve_clr を小さくする）");
 assert(!half_on_side || (minor_d - pocket_d) / 2 - bridge_relief >= 0.6,
        "横倒しで刷ると、天井の逃げの分だけポケットとねじの谷の間の壁が薄くなりすぎる（thread_major_d を 38 以上にする）");
 
@@ -177,8 +177,7 @@ module int_thread_void(h) {
         }
         // 入口の面取り
         translate([0, 0, h - thread_depth])
-            cylinder(r1 = minor_d / 2 + thread_clr,
-                     r2 = thread_major_d / 2 + thread_clr + 0.3, h = thread_depth + 0.01);
+            cylinder(r1 = cham_r0, r2 = cham_r1, h = thread_depth + 0.01);
     }
 }
 
@@ -228,15 +227,14 @@ module body() {
     difference() {
         union() {
             translate([0, 0, thread_top_z - 0.01])   // ねじ部と 0.01 重ねて、段差面での面の重なりを避ける
-                cylinder(d = upper_od, h = lip_h - thread_top_z + 0.01);
+                cylinder(d = upper_od, h = lip_h - thread_top_z + 0.01);   // 円盤まわり（キャップの筒に覆われる）
             translate([0, 0, body_bot_z]) {
                 cylinder(d = minor_d, h = thread_len);
                 ext_thread();
             }
-            skirt_solid();
+            shoulder_solid();
         }
         translate([0, 0, -1]) cylinder(d = recess_d, h = lip_h + 2);   // 爪の開口
-        top_round();                                                    // 上端の外周の丸み
         disc_cavity();                                                  // 円盤
         pocket_void();                                                  // AirTag
         if (half_on_side && bridge_relief > 0) {                                        // 横倒し印刷用の逃げ
@@ -257,14 +255,16 @@ module half(side) {
     }
 }
 
-// floor：底の厚さ。上端と下端の外周は cap_top_c / cap_bot_c で面取りする
+// floor：底の厚さ。底の上に、めねじ（cap_inner_h）と、挟みパーツの上端まで覆う筒が続く。
+// 上端と下端の外周は cap_top_c / cap_bot_c で面取りする
 module cap(floor = cap_floor) {
-    h = floor + cap_inner_h;
+    h = floor + sleeve_h;
     R = cap_od / 2;
     difference() {
         cylinder(d = cap_od, h = h);
         translate([0, 0, -1]) cylinder(d = window_d, h = floor + 2);
         translate([0, 0, floor]) int_thread_void(cap_inner_h + 0.01);
+        translate([0, 0, floor + cap_inner_h]) cylinder(r = sleeve_r, h = sleeve_h);   // 筒の内面
         // 窓の外側の面取り
         translate([0, 0, -0.01]) cylinder(d1 = window_d + 1.2, d2 = window_d, h = 0.6);
         // 外周の面取り
@@ -273,31 +273,16 @@ module cap(floor = cap_floor) {
     }
 }
 
-// ---------- 段差のつなぎ（挟みパーツの裾） ----------
-// 裾の外周の断面：下端（Ø cap_od、高さ skirt_bot_z）から円盤まわり（Ø upper_od、高さ skirt_top_z）まで。
-// 両端で傾きが 0 になる余弦の曲線なので、キャップの外周とも円盤まわりの外周とも、角を作らずにつながる
-function skirt_outer(n = 32) = let (r1 = cap_od / 2, r0 = upper_od / 2)
-    [for (i = [0 : n]) let (t = i / n) [r0 + (r1 - r0) * (1 + cos(180 * t)) / 2, skirt_bot_z + skirt_len * t]];
-
-// 裾の回転断面。下面は、キャップの入口の面取り（cham_r0 → cham_r1）から skirt_clr 離れて沿い、
-// キャップの上端の高さから 45°で外へ広がる。内側は円盤まわりの壁とねじの芯に重ねる
-module skirt_profile() {
-    r_in = upper_od / 2 - 0.2;
-    polygon(concat(
-        [[r_in, cap_top_z - thread_depth], [cham_r0 - skirt_clr, cap_top_z - thread_depth], [skirt_r1, cap_top_z]],
-        skirt_outer(),
-        [[upper_od / 2 - 0.01, skirt_top_z + 0.01], [r_in, skirt_top_z + 0.01]]));
-}
-module skirt_solid() if (skirt_len > 0) rotate_extrude() skirt_profile();
-
-// 挟みパーツ上端の外周の丸み（削る側）
-module top_round() if (top_r > 0) {
-    R = upper_od / 2;
-    rotate_extrude() difference() {
-        translate([R - top_r, lip_h - top_r]) square(top_r + 0.01);
-        translate([R - top_r, lip_h - top_r]) circle(r = top_r, $fn = 32);
-    }
-}
+// ---------- 挟みパーツの肩 ----------
+// 円盤まわり（Ø upper_od）は、おねじ（Ø thread_major_d）より太い。太らせた所の下面（肩）は、キャップのめねじの上端の
+// 面取り（cham_r0 → cham_r1、45°）に shoulder_clr 離れて沿い、そのまま 45°で円盤まわりの外周まで広がる。
+// 縦に刷ってもサポートが要らない。内側はねじの芯に重ねる
+module shoulder_solid() rotate_extrude() polygon([
+    [minor_d / 2 - 0.2, cap_thread_top_z - thread_depth],
+    [cham_r0 - shoulder_clr, cap_thread_top_z - thread_depth],
+    [upper_od / 2, shoulder_top_z],
+    [upper_od / 2, thread_top_z + 0.01],
+    [minor_d / 2 - 0.2, thread_top_z + 0.01]]);
 
 // ---------- 確認用のダミー ----------
 module umbrella_dummy() {
@@ -329,7 +314,7 @@ module print_half(side)
     else
         translate([0, 0, -body_bot_z]) half(side);                // 使用時の向きのまま、ポケットの開口を z=0 に
 echo(str("外径：キャップ Ø", cap_od, "、ねじ Ø", thread_major_d, "、円盤まわり Ø", upper_od, "。ポケットとねじの谷の間の肉厚は最小 ", (minor_d - pocket_d) / 2 + pocket_fit, " mm、ポケットの下の開口 Ø", pocket_open_d));
-echo(str("裾：高さ ", skirt_bot_z, " で Ø", cap_od, "、", skirt_top_z, " で Ø", upper_od, "。キャップの上端との間 ", skirt_bot_z - cap_top_z, " mm。取っ手付きキャップの高さ ", handle_floor + cap_inner_h, " mm"));
+echo(str("キャップ：高さ ", cap_h, " mm（取っ手付き ", handle_floor + sleeve_h, " mm）、筒の内径 Ø", 2 * sleeve_r, "。挟みパーツの肩は高さ ", cap_thread_top_z - thread_depth, " から ", shoulder_top_z));
 
 if (part == "assembly") {
     umbrella_dummy();

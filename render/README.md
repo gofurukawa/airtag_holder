@@ -21,7 +21,7 @@
 ## 仕組み
 
 1. OpenSCAD で `dims.scad` を書き出し、傘の持ち手のダミー（円盤とシャフト）の STL と寸法の JSON を得ます。
-2. `to_use.py` で、リポジトリの `half_a` / `half_b` / `handle_cap` の STL を使用時の向き（+Z が生地側、リム上端が Z0）に戻します。
+2. `to_use.py` で、リポジトリの `half_a` / `half_b` / `cap` の STL を使用時の向き（+Z が生地側、リム上端が Z0）に戻します。
 3. `poses.py` が、分解図・組み上がり・動画の各フレームでの部品の位置とカメラを決めます。
 4. ローカルの HTTP サーバーで `scene.html` を配信し、`shoot.mjs` がヘッドレス Chromium で 1 フレームずつ撮ります。WebGL は GPU に依らないソフトウェア描画（SwiftShader）です。
 5. 静止画は 2 倍の大きさで描いてから `crop.py` で縮め、動画のフレームは ffmpeg で MP4 と GIF にします。
