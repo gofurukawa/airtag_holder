@@ -1,6 +1,8 @@
 // =============================================================
 //  AirTag umbrella holder（折りたたみ傘の握り端用）
 //  使用時の向きでモデリング：+Z = 生地側、リム上端 = Z0
+//  挟みパーツ A / B は円盤だけを挟み、外周におねじ。AirTag はキャップの受け皿に入れ、
+//  挟みパーツの平らな下面との間に置くだけ。キャップを下からねじ込んで全体を固定する
 //  part を切り替えて STL を書き出す
 // =============================================================
 
@@ -22,27 +24,33 @@ airtag_h = 8.0;
 // ポケットの断面：一番太い所（Ø pocket_d）の上下を、四分の一の楕円で AirTag に沿って狭める。
 // Apple の寸法図の断面を、白い面とステンレスの面のどちらを下にしても入るように包んだ形。すき間は、
 // 一番太い所のまわりで 0.25、それ以外で 0.4 以上（README の「AirTag の寸法と出典」を参照）。実際のすき間は、ここから pocket_fit を引いた値。
+// キャップには、一番太い所から下（受け皿）だけを彫る。その上はめねじの内側（AirTag より太い）で、
+// 天井は挟みパーツの平らな下面。上の楕円の高さ（pocket_up_h）は、受け皿の上端（一番太い所の終わり）を決めるのに使う
 // 幅を 0 にするとその側は円柱に戻り、幅を減らすほどポケットが広がる
 pocket_lo_h = 4.35;   // 下の楕円の高さ（ポケットの底から、一番太い所の始まりまで）
 pocket_lo_w = 3.2;    // 下の楕円の幅。下の開口は Ø(pocket_d - 2 × pocket_lo_w) = 26。キャップの窓より狭くしない
 pocket_up_h = 3.85;   // 上の楕円の高さ（一番太い所の終わりから、ポケットの天井まで）
-pocket_up_w = 6.6;    // 上の楕円の幅。天井の平らな所は Ø(pocket_d - 2 × pocket_up_w) = 19
+pocket_up_w = 6.6;    // 上の楕円の幅。キャップの形には使わない（組み付け確認用の AirTag のダミーの形にだけ使う）
 
 /* [クリアランス] */
 clr          = 0.2;   // 円盤まわりの片側すき間（0.2 で縁も中央もぴったり固定できた実績あり）
 pocket_clr_d = 0.5;   // AirTag ポケットの直径方向すき間
 pocket_clr_h = 0.3;   // AirTag ポケットの高さ方向すき間
-pocket_fit   = 0.15;  // ポケットの内面を、上下の楕円の形のまま全周で内側へ寄せる量（AirTag のまわりのすき間がこの分だけ減る）。下の開口の径は変えない。
-                      // 0 では振るとカタカタ鳴った。A1 mini ＋ PLA の試し刷りで、0.15 なら左右が閉じて鳴らなかった
+pocket_fit   = 0.15;  // ポケットの内面を、楕円の形のまま全周で内側へ寄せる量（AirTag のまわりのすき間がこの分だけ減る）。天井（挟みパーツの下面）も
+                      // この分だけ下げる。下の開口の径は変えない。挟みパーツで AirTag を挟んでいた前の形では、0 では振るとカタカタ鳴り、
+                      // 0.15 で鳴らなくなった（A1 mini ＋ PLA）
 thread_clr   = 0.5;   // ねじの半径方向すき間（0.35 では試し刷りで回すのがきつかった）
 thread_aclr  = 0.25;  // ねじの軸方向すき間（片側）
 
 /* [本体] */
 lip_h        = 2.0;   // 爪の上端高さ（リム上端から）
-partition_t  = 1.0;   // 円盤と AirTag の仕切り（中央の厚み）
+partition_t  = 1.0;   // 円盤と AirTag の仕切り（中央の厚み）。挟みパーツの平らな下面が AirTag の天井になる
+head_h       = 2.0;   // 挟みパーツの頭（おねじより上の、太らせた所）の高さ。頭の下面にキャップのめねじの上端が当たって止まる
 
 /* [ねじ] */
-thread_major_d = 37;   // ポケットとねじの谷の間の肉厚は (thread_major_d - 2 × thread_depth - ポケット径) / 2 = 0.9（pocket_fit の分だけ厚くなる）。ポケットの角を丸めたので、この薄さになるのは高さ 3.8mm の帯だけ
+thread_major_d = 35;   // おねじは円盤のまわり。円盤の空洞とねじの谷の間の肉厚は (thread_major_d - 2 × thread_depth) / 2 - 空洞の半径 = 1.15。
+                       // 薄くなるのは、円盤の側面の帯（高さ 6mm）。キャップのめねじの内径（Ø thread_major_d - 2 × thread_depth + 2 × thread_clr）は、
+                       // AirTag が通る太さが要る
 thread_pitch   = 3;
 thread_depth   = 1.4;
 crest_w        = 1.0;  // 山頂の幅
@@ -52,7 +60,6 @@ root_w         = 2.6;  // 山の根元の幅（< ピッチ）
 cap_wall   = 1.2;   // ノズル 0.4mm で 3 本分
 cap_floor  = 2.0;
 window_d   = 26;
-washer_gap = 1.0;  // キャップのめねじの上端と、挟みパーツのおねじの上端の間（挟みパーツの肩の高さも決まる）
 
 /* [取っ手付きキャップ] */
 handle_floor = 5.0;  // 取っ手付きキャップの底の厚さ（通常のキャップは cap_floor）
@@ -61,24 +68,10 @@ handle_floor = 5.0;  // 取っ手付きキャップの底の厚さ（通常の�
 // キャップは挟みパーツの上端まで延ばした筒で、挟みパーツの外周を全部覆う。側面にパーツの境目（左右の合わせ目、
 // キャップとの合わせ目）が出ないようにするため。境目は上端の面（傘の生地側）に、細い輪と短い線 2 本で出るだけになる。
 // キャップは下からねじ込み、筒の部分がおねじの上を通るので、筒の内径はめねじの外径（thread_major_d + 2 × thread_clr）。
-// 挟みパーツの円盤まわりは、筒の内面との間に sleeve_clr のすき間を残して、そこまで太らせる
-sleeve_clr   = 0.25;  // 筒の内面と、挟みパーツの円盤まわりの外周の間（半径）。上端の面に見える輪の幅
-shoulder_clr = 0.5;   // 挟みパーツの肩（太らせた所の下面）と、キャップのめねじの上端の面取りの間の横方向のすき間
+// 挟みパーツの頭は、筒の内面との間に sleeve_clr のすき間を残して、そこまで太らせる
+sleeve_clr   = 0.25;  // 筒の内面と、挟みパーツの頭の外周の間（半径）。上端の面に見える輪の幅
 cap_top_c    = 0.4;   // キャップ上端の外周の面取り（上端の平らな面は幅 cap_wall = 1.2）
 cap_bot_c    = 0.8;   // キャップ下端の外周の面取り（ベッドに接する角なので、丸めずに 45°で面取り）
-
-/* [位置決めピン（1.75mm フィラメントを流用）] */
-pin_d     = 1.75;
-pin_clr   = 0.08;
-pin_depth = 3;
-pin_x     = 12;
-
-/* [印刷向き] */
-// 挟みパーツは、ねじの軸を縦に（ポケットの開口を下に）して、サポートありで印刷する（初期値）。
-// half_on_side = true にすると、合わせ面を下にしてサポートなしで印刷できる。このとき空洞の内面は横倒しのアーチになるので、
-// 頂上（合わせ面から最も遠い所）を 45°の屋根と平らな橋に置き換え、たれが空洞に食い込まないようにする
-half_on_side  = false;  // 試し刷りでは、縦に置いてサポートありで刷った方が見た目がきれいだった
-bridge_relief = 0.6;    // 横倒しのときの橋の高さ（元の円からの逃げ）。0 で真円のまま（頂上はサポートが要る）
 
 /* [解像度] */
 $fn = 96;
@@ -93,34 +86,31 @@ pocket_d       = airtag_d + pocket_clr_d;
 pocket_h       = airtag_h + pocket_clr_h;
 pocket_open_d  = pocket_d - 2 * pocket_lo_w;  // ポケットの下の開口
 pocket_top_z   = cavity_bot_z - partition_t;
-body_bot_z     = pocket_top_z - pocket_h;
+pocket_bot_z   = pocket_top_z - pocket_h;     // ポケットの底（キャップの底の上面）
+band_top_z     = pocket_top_z - pocket_up_h;  // ポケットの一番太い所の上端。キャップの受け皿はここまで
+half_bot_z     = pocket_top_z - pocket_fit;   // 挟みパーツの下面（AirTag の天井）
+stop_z         = lip_h - head_h;              // おねじの上端＝挟みパーツの頭の下面。キャップのめねじの上端がここに当たって止まる
 sleeve_r       = thread_major_d / 2 + thread_clr;   // キャップの筒の内半径（めねじの外径と同じ）
-upper_od       = 2 * (sleeve_r - sleeve_clr);       // 挟みパーツの円盤まわりの外径
-thread_top_z   = -disc_center_h;
-thread_len     = thread_top_z - body_bot_z;
+upper_od       = 2 * (sleeve_r - sleeve_clr);       // 挟みパーツの頭の外径
 minor_d        = thread_major_d - 2 * thread_depth;
+bore_d         = minor_d + 2 * thread_clr;           // キャップのめねじの内径（AirTag がここを通る）
+thread_len     = stop_z - half_bot_z;                // 挟みパーツのおねじの長さ
+cap_thread_h   = stop_z - band_top_z;                // キャップのめねじの長さ（受け皿の上から、頭の下面まで）
 cap_od         = thread_major_d + 2 * thread_clr + 2 * cap_wall;
-cap_inner_h    = thread_len - washer_gap;         // キャップのめねじの長さ
-sleeve_h       = lip_h - body_bot_z;              // キャップの底より上の高さ（挟みパーツの下端から上端まで）
+sleeve_h       = lip_h - pocket_bot_z;               // キャップの底より上の高さ
 cap_h          = cap_floor + sleeve_h;
-cap_thread_top_z = thread_top_z - washer_gap;     // 組み付け後の、キャップのめねじの上端
-// めねじの上端の面取り：高さ cap_thread_top_z - thread_depth で半径 cham_r0、cap_thread_top_z で筒の内面（sleeve_r）
-cham_r0        = minor_d / 2 + thread_clr;
-cham_r1        = sleeve_r;
-// 挟みパーツの肩の下面：面取りから shoulder_clr 離れて沿い、そのまま円盤まわりの外周（upper_od）まで広がる
-shoulder_top_z = cap_thread_top_z + (upper_od / 2 - (cham_r1 - shoulder_clr));
+thread_wall    = minor_d / 2 - cavity_r;             // 円盤の空洞とねじの谷の間の肉厚
 assert(pocket_lo_h + pocket_up_h <= pocket_h + 0.001, "ポケットの上下の楕円の高さの合計が、ポケットの高さを超えている");
 assert(pocket_open_d >= window_d - 0.001, "ポケットの下の開口がキャップの窓より狭く、AirTag の音の出る所をふさぐ");
-assert(shoulder_top_z <= thread_top_z, "挟みパーツの肩が、おねじの上端より上に出る（shoulder_clr を小さくするか washer_gap を大きくする）");
-assert(sleeve_clr > 0 && upper_od > thread_major_d, "挟みパーツの円盤まわりが、おねじより細くなる（sleeve_clr を小さくする）");
-assert(!half_on_side || (minor_d - pocket_d) / 2 - bridge_relief >= 0.6,
-       "横倒しで刷ると、天井の逃げの分だけポケットとねじの谷の間の壁が薄くなりすぎる（thread_major_d を 38 以上にする）");
+assert(bore_d >= airtag_d + 0.6, "キャップのめねじの内径が細く、AirTag が受け皿まで通らない（thread_major_d を大きくする）");
+assert(thread_wall >= 0.8, "円盤の空洞とねじの谷の間の肉厚が 0.8mm より薄い（thread_major_d を大きくする）");
+assert(stop_z > ledge_z && stop_z <= lip_h - 1, "head_h が大きすぎるか小さすぎる");
+assert(sleeve_clr > 0 && upper_od > thread_major_d, "挟みパーツの頭が、おねじより細くなる（sleeve_clr を小さくする）");
 
 // 頂点 apex_z・半径 R の球面の、半径 r での高さ
 function dome_z(r, apex_z, R) = apex_z + R - sqrt(R * R - r * r);
 // 半径 r での空洞の底面（球面と縁の平らな部分の低い方）
 function cavity_z_at(r) = min(dome_z(r, cavity_bot_z, dome_R_eff), ledge_z);
-pin_z = (pocket_top_z + cavity_z_at(pin_x)) / 2;
 
 // ---------- 円盤の形（回転断面） ----------
 // 底面は頂点 apex_z・半径 R の球面。球面が edge_z に達した先は edge_z の平面で、
@@ -153,98 +143,75 @@ module helix_ridge(r_in, r_out, w_in, w_out, pitch, length, fn = 96) {
 }
 
 module ext_thread() {
-    // 両端を 45°で面取りしたおねじ
+    // 下端を 45°で面取りしたおねじ。上端は面取りせず、そのまま挟みパーツの頭につなぐ
     intersection() {
         helix_ridge(minor_d / 2 - 0.05, thread_major_d / 2,
                     root_w, crest_w, thread_pitch, thread_len);
         rotate_extrude() polygon([
             [0, 0], [minor_d / 2, 0], [thread_major_d / 2 + 0.01, thread_depth],
-            [thread_major_d / 2 + 0.01, thread_len - thread_depth],
-            [minor_d / 2, thread_len], [0, thread_len]]);
+            [thread_major_d / 2 + 0.01, thread_len + 0.01], [0, thread_len + 0.01]]);
     }
 }
 
 module int_thread_void(h) {
-    // めねじの空間（すき間込み）
+    // めねじの空間（すき間込み）。上端は面取りせず、平らな面のまま挟みパーツの頭の下面に当てる
     w_in = root_w - (root_w - crest_w) * thread_clr / thread_depth + 2 * thread_aclr;
     w_out = crest_w + 2 * thread_aclr;
     union() {
-        cylinder(d = minor_d + 2 * thread_clr, h = h);
+        cylinder(d = bore_d, h = h);
         intersection() {
             helix_ridge(minor_d / 2 + thread_clr - 0.05, thread_major_d / 2 + thread_clr,
                         w_in, w_out, thread_pitch, h + 1);
             cylinder(r = cap_od, h = h);
         }
-        // 入口の面取り
-        translate([0, 0, h - thread_depth])
-            cylinder(r1 = cham_r0, r2 = cham_r1, h = thread_depth + 0.01);
     }
 }
 
-// ---------- 横倒し印刷用の逃げ ----------
-// 半径 r の円に、±Y（合わせ面から最も遠い向き）へ 45°の屋根を足し、r + bridge_relief で平らに切る
-module relief_2d(r) {
-    k = r * sqrt(2);  // 屋根の頂点
-    intersection() {
-        hull() {
-            circle(r = r);
-            square([0.01, 2 * k], center = true);
-        }
-        square([2 * k, 2 * (r + bridge_relief)], center = true);
-    }
-}
-
-// ---------- 本体（分割前） ----------
-// AirTag のポケット。断面は、一番太い所の上下を四分の一の楕円で狭めた形。下の開口は AirTag より狭いので、
-// AirTag は左右のパーツで挟んで閉じ込める（キャップを外して左右に開けば取り出せる）
+// ---------- AirTag のポケット ----------
+// 断面は、一番太い所の上下を四分の一の楕円で狭めた形。キャップには、このうち一番太い所から下（受け皿）を彫る。
+// 下の開口（キャップの窓）は AirTag より狭いので、AirTag は受け皿に乗り、上から挟みパーツの平らな下面で押さえられる
 // 中心 (cx, cz)、半軸 w × h の四分の一の楕円。dir = -1 で下側（cz から下へ）、+1 で上側
 function quarter_ellipse(cx, cz, w, h, dir, n = 24) =
     [for (i = [0 : n]) let (a = 90 * i / n) [cx + w * cos(a), cz + dir * h * sin(a)]];
 module pocket_profile() {
     r0 = pocket_d / 2;
-    lo = quarter_ellipse(r0 - pocket_lo_w, body_bot_z + pocket_lo_h, pocket_lo_w, pocket_lo_h, -1);
-    up = quarter_ellipse(r0 - pocket_up_w, body_bot_z + pocket_h - pocket_up_h, pocket_up_w, pocket_up_h, 1);
+    lo = quarter_ellipse(r0 - pocket_lo_w, pocket_bot_z + pocket_lo_h, pocket_lo_w, pocket_lo_h, -1);
+    up = quarter_ellipse(r0 - pocket_up_w, pocket_bot_z + pocket_h - pocket_up_h, pocket_up_w, pocket_up_h, 1);
     polygon(concat(
-        [[0, body_bot_z - 1], [r0 - pocket_lo_w, body_bot_z - 1]],
+        [[0, pocket_bot_z - 1], [r0 - pocket_lo_w, pocket_bot_z - 1]],
         [for (i = [len(lo) - 1 : -1 : 0]) lo[i]],   // 開口から一番太い所へ
         up,                                          // 一番太い所から天井へ
-        [[0, body_bot_z + pocket_h]]));
+        [[0, pocket_bot_z + pocket_h]]));
 }
-module pocket_void() rotate_extrude() union() {
-    offset(delta = -pocket_fit) pocket_profile();
-    if (pocket_fit > 0) {
+// 受け皿：ポケットの内面を pocket_fit だけ寄せ、一番太い所の上端（band_top_z）で切った形
+module cradle_void() rotate_extrude() intersection() {
+    union() {
+        offset(delta = -pocket_fit) pocket_profile();
         // 内側へ寄せると中心軸と下の開口からも離れるので、そこを埋め戻す
-        translate([0, body_bot_z - 1]) square([pocket_fit + 0.01, pocket_h + 1 - pocket_fit]);
-        translate([0, body_bot_z - 1]) square([pocket_open_d / 2, 1 + pocket_fit + 0.01]);
+        translate([0, pocket_bot_z - 1]) square([pocket_fit + 0.01, pocket_h + 1 - pocket_fit]);
+        translate([0, pocket_bot_z - 1]) square([pocket_open_d / 2, 1 + pocket_fit + 0.01]);
     }
+    translate([0, pocket_bot_z - 1]) square([pocket_d, band_top_z - pocket_bot_z + 1 + 0.01]);
 }
 
 module disc_cavity() {
     rotate_extrude() disc_profile(cavity_bot_z, dome_R_eff, ledge_z, cavity_r, clr);
 }
 
+// ---------- 挟みパーツ（分割前） ----------
+// 円盤を収める筒。外周は、下から平らな下面（AirTag の天井）→ おねじ → 頭（キャップの筒の中に収まる）
 module body() {
     difference() {
         union() {
-            translate([0, 0, thread_top_z - 0.01])   // ねじ部と 0.01 重ねて、段差面での面の重なりを避ける
-                cylinder(d = upper_od, h = lip_h - thread_top_z + 0.01);   // 円盤まわり（キャップの筒に覆われる）
-            translate([0, 0, body_bot_z]) {
-                cylinder(d = minor_d, h = thread_len);
+            translate([0, 0, stop_z])
+                cylinder(d = upper_od, h = head_h);                     // 頭（キャップの筒に覆われる）
+            translate([0, 0, half_bot_z]) {
+                cylinder(d = minor_d, h = thread_len + 0.01);
                 ext_thread();
             }
-            shoulder_solid();
         }
         translate([0, 0, -1]) cylinder(d = recess_d, h = lip_h + 2);   // 爪の開口
         disc_cavity();                                                  // 円盤
-        pocket_void();                                                  // AirTag
-        if (half_on_side && bridge_relief > 0) {                                        // 横倒し印刷用の逃げ
-            translate([0, 0, body_bot_z - 1]) linear_extrude(pocket_h + 1) relief_2d(pocket_d / 2);
-            translate([0, 0, ledge_z]) linear_extrude(clr - ledge_z) relief_2d(cavity_r);
-            translate([0, 0, -1]) linear_extrude(lip_h + 2) relief_2d(recess_d / 2);
-        }
-        for (x = [-pin_x, pin_x])                                       // ピン穴
-            translate([x, 0, pin_z]) rotate([90, 0, 0])
-                cylinder(d = pin_d + 2 * pin_clr, h = 2 * pin_depth, center = true, $fn = 24);
     }
 }
 
@@ -255,7 +222,7 @@ module half(side) {
     }
 }
 
-// floor：底の厚さ。底の上に、めねじ（cap_inner_h）と、挟みパーツの上端まで覆う筒が続く。
+// floor：底の厚さ。底の上に、AirTag の受け皿、めねじ（cap_thread_h）、挟みパーツの頭を覆う筒が続く。
 // 上端と下端の外周は cap_top_c / cap_bot_c で面取りする
 module cap(floor = cap_floor) {
     h = floor + sleeve_h;
@@ -263,8 +230,12 @@ module cap(floor = cap_floor) {
     difference() {
         cylinder(d = cap_od, h = h);
         translate([0, 0, -1]) cylinder(d = window_d, h = floor + 2);
-        translate([0, 0, floor]) int_thread_void(cap_inner_h + 0.01);
-        translate([0, 0, floor + cap_inner_h]) cylinder(r = sleeve_r, h = sleeve_h);   // 筒の内面
+        translate([0, 0, floor - pocket_bot_z]) cradle_void();                          // 受け皿
+        // めねじは受け皿の上（band_top_z）から始まり、おねじ（half_bot_z から）とは始まる高さが違うので、
+        // その差の分だけらせんを回して、山と溝の位置をそろえる
+        translate([0, 0, floor + band_top_z - pocket_bot_z]) rotate([0, 0, 360 * (band_top_z - half_bot_z) / thread_pitch])
+            int_thread_void(cap_thread_h + 0.01);
+        translate([0, 0, floor + stop_z - pocket_bot_z]) cylinder(r = sleeve_r, h = head_h + 1);   // 筒の内面
         // 窓の外側の面取り
         translate([0, 0, -0.01]) cylinder(d1 = window_d + 1.2, d2 = window_d, h = 0.6);
         // 外周の面取り
@@ -272,17 +243,6 @@ module cap(floor = cap_floor) {
         if (cap_bot_c > 0) rotate_extrude() polygon([[R - cap_bot_c, -0.01], [R + 0.01, -0.01], [R + 0.01, cap_bot_c + 0.01]]);
     }
 }
-
-// ---------- 挟みパーツの肩 ----------
-// 円盤まわり（Ø upper_od）は、おねじ（Ø thread_major_d）より太い。太らせた所の下面（肩）は、キャップのめねじの上端の
-// 面取り（cham_r0 → cham_r1、45°）に shoulder_clr 離れて沿い、そのまま 45°で円盤まわりの外周まで広がる。
-// 縦に刷ってもサポートが要らない。内側はねじの芯に重ねる
-module shoulder_solid() rotate_extrude() polygon([
-    [minor_d / 2 - 0.2, cap_thread_top_z - thread_depth],
-    [cham_r0 - shoulder_clr, cap_thread_top_z - thread_depth],
-    [upper_od / 2, shoulder_top_z],
-    [upper_od / 2, thread_top_z + 0.01],
-    [minor_d / 2 - 0.2, thread_top_z + 0.01]]);
 
 // ---------- 確認用のダミー ----------
 module umbrella_dummy() {
@@ -299,22 +259,17 @@ module airtag_dummy() {
     // ポケットの断面をすき間の分だけ内側へ寄せた、おおよその形
     color("WhiteSmoke") rotate_extrude() intersection() {
         offset(delta = -pocket_clr_d / 2) pocket_profile();
-        translate([0, body_bot_z + 0.15]) square([airtag_d, airtag_h]);
+        translate([0, pocket_bot_z + 0.15]) square([airtag_d, airtag_h]);
     }
 }
 
 // ---------- 出力 ----------
-// 印刷向き：挟みパーツはポケットの開口を下（half_on_side なら合わせ面を下にしてねじ山が上）、
-// キャップは底を下
-body_h = lip_h - body_bot_z;
-module print_half(side)
-    if (half_on_side)
-        rotate([side * 90, 0, 0])                                 // 合わせ面（y=0）を z=0 に
-            translate([0, 0, -(body_bot_z + lip_h) / 2]) half(side);  // ねじの軸方向の中央を原点に
-    else
-        translate([0, 0, -body_bot_z]) half(side);                // 使用時の向きのまま、ポケットの開口を z=0 に
-echo(str("外径：キャップ Ø", cap_od, "、ねじ Ø", thread_major_d, "、円盤まわり Ø", upper_od, "。ポケットとねじの谷の間の肉厚は最小 ", (minor_d - pocket_d) / 2 + pocket_fit, " mm、ポケットの下の開口 Ø", pocket_open_d));
-echo(str("キャップ：高さ ", cap_h, " mm（取っ手付き ", handle_floor + sleeve_h, " mm）、筒の内径 Ø", 2 * sleeve_r, "。挟みパーツの肩は高さ ", cap_thread_top_z - thread_depth, " から ", shoulder_top_z));
+// 印刷向き：挟みパーツは使用時の向きのまま（平らな下面を下）、キャップは底を下
+module print_half(side) translate([0, 0, -half_bot_z]) half(side);
+echo(str("外径：キャップ Ø", cap_od, "、ねじ Ø", thread_major_d, "、挟みパーツの頭 Ø", upper_od,
+         "。円盤の空洞とねじの谷の間の肉厚 ", thread_wall, " mm、めねじの内径 Ø", bore_d, "、ポケットの下の開口 Ø", pocket_open_d));
+echo(str("キャップ：高さ ", cap_h, " mm（取っ手付き ", handle_floor + sleeve_h, " mm）、めねじ ", cap_thread_h,
+         " mm。挟みパーツ：高さ ", lip_h - half_bot_z, " mm、おねじ ", thread_len, " mm"));
 
 if (part == "assembly") {
     umbrella_dummy();
@@ -322,7 +277,7 @@ if (part == "assembly") {
     color("MediumPurple", 0.85) translate([0, 4, 0]) half(1);
     color("SlateBlue", 0.85) translate([0, -4, 0]) half(-1);
     cap_floor_used = use_handle_cap ? handle_floor : cap_floor;
-    color("MediumSeaGreen") translate([0, 0, body_bot_z - cap_floor_used - 12]) cap(cap_floor_used);
+    color("MediumSeaGreen") translate([0, 0, pocket_bot_z - cap_floor_used - 12]) cap(cap_floor_used);
 } else if (part == "half_a") {
     print_half(1);
 } else if (part == "half_b") {
@@ -332,14 +287,13 @@ if (part == "assembly") {
 } else if (part == "handle_cap") {
     cap(handle_floor);
 } else if (part == "gauge") {
-    // 試し刷り用：挟みパーツのねじの部分だけ（AirTag のポケットとおねじ）。AirTag の収まりとキャップのねじを確かめる
-    for (side = [1, -1]) translate([0, side * 3, 0]) intersection() {
-        translate([0, 0, -body_bot_z]) half(side);   // 向きは half_on_side によらず、ポケットの開口を下に
-        translate([-50, -50, 0]) cube([100, 100, thread_top_z - body_bot_z]);
+    // 試し刷り用：キャップの下の部分（底と AirTag の受け皿）だけ。AirTag が受け皿まで入って座るか、横にガタつかないかを確かめる
+    intersection() {
+        cap();
+        translate([-50, -50, 0]) cube([100, 100, cap_floor + band_top_z - pocket_bot_z + 1]);
     }
 } else if (part == "print_all") {
-    gap = half_on_side ? body_h / 2 + 3 : 3;
-    translate([0, gap, 0]) print_half(1);
-    translate([0, -gap, 0]) print_half(-1);
+    translate([0, 3, 0]) print_half(1);
+    translate([0, -3, 0]) print_half(-1);
     translate([cap_od + 8, 0, 0]) cap(use_handle_cap ? handle_floor : cap_floor);
 }

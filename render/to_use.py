@@ -32,25 +32,14 @@ def write_stl(path, p):
         f.write(b'\0' * 80 + struct.pack('<I', len(tri)) + rec.tobytes())
 
 
-def rot_x(deg):
-    t = np.radians(deg)
-    c, s = np.cos(t), np.sin(t)
-    return np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
-
-
 def main():
     dims_path, src, dst = sys.argv[1:4]
     d = json.load(open(dims_path))
     name = src.rsplit('/', 1)[-1][:-4]
     p = read_stl(src)
-    if name in ('half_a', 'half_b') and d['half_on_side']:
-        # print_half（横倒し）：rotate([side * 90, 0, 0]) translate([0, 0, -(body_bot_z + lip_h) / 2])
-        side = 1 if name == 'half_a' else -1
-        p = p @ rot_x(-side * 90).T
-        p[:, 2] += (d['body_bot_z'] + d['lip_h']) / 2
-    elif name in ('half_a', 'half_b'):
-        # print_half（縦）：translate([0, 0, -body_bot_z])
-        p[:, 2] += d['body_bot_z']
+    if name in ('half_a', 'half_b'):
+        # print_half：translate([0, 0, -half_bot_z])
+        p[:, 2] += d['half_bot_z']
     write_stl(dst, p)
     print(f'{name}: z {p[:, 2].min():.2f} .. {p[:, 2].max():.2f}')
 
