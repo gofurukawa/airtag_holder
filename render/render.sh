@@ -21,7 +21,7 @@ grep -o 'DIMS{[^}]*}' "$BUILD/openscad.log" | sed 's/^DIMS//' > "$BUILD/dims.jso
 cat "$BUILD/dims.json"
 
 echo "== STL を使用時の向きに戻す"
-for p in half_a half_b handle_cap; do
+for p in half_a half_b cap; do
   "$PYTHON" to_use.py "$BUILD/dims.json" "../$p.stl" "$BUILD/models/$p.stl"
 done
 

@@ -13,14 +13,14 @@ FPS = int(sys.argv[3]) if len(sys.argv) > 3 else 30
 d = json.load(open(dims_path))
 
 BODY_BOT = d['body_bot_z']                 # 本体の下端
-CAP_ASM = BODY_BOT - d['handle_floor']     # 組み付け後の、取っ手付きキャップの下面
+CAP_ASM = BODY_BOT - d['cap_floor']        # 組み付け後の、キャップの下面
 SCREW_LEN = d['cap_inner_h']               # ねじがかかってから締め終わるまでの長さ
 SCREW_DEG = SCREW_LEN / d['thread_pitch'] * 360
 
 # 分解図での位置
 SPREAD = 24          # 挟みパーツを左右に開く量
 AT_EXP = -38         # AirTag の下面
-CAP_EXP = -62        # 取っ手付きキャップの下面
+CAP_EXP = -70        # キャップの下面
 
 # カメラ（az：+X から反時計回り、el：仰角、tz：注視点の高さ、dist：距離）
 CAM_EXP = dict(az=-38, el=14, tz=-22, dist=360, fov=22)
@@ -52,7 +52,7 @@ def pose(halves=0.0, airtag=0.0, lift=0.0, screw=0.0, cam=0.0, spin=0.0, name=No
             'half_a': {'y': SPREAD * (1 - halves)},
             'half_b': {'y': -SPREAD * (1 - halves)},
             'airtag': {'z': lerp(AT_EXP, BODY_BOT + 0.15, airtag)},
-            'handle_cap': {'z': cap_z, 'rz': rz},
+            'cap': {'z': cap_z, 'rz': rz},
         },
         'camera': c,
         'spin': 360 * spin,
