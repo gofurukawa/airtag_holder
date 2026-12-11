@@ -41,7 +41,8 @@ pocket_clr_h = 0.3;   // AirTag ポケットの高さ方向すき間
 pocket_fit   = 0;     // 受け皿の内面を、楕円の形のまま全周で内側へ寄せる量（AirTag のまわりのすき間がこの分だけ減る）。下の開口の径は変えない。
                       // 挟みパーツで AirTag を挟んでいた前の形では 0.15 にしていた（0 では振るとカタカタ鳴った）。上から落として座らせる今の形では、
                       // 0.15 / 0.1 / 0.05 / 0 のどれも AirTag が入らなかったので 0 にし、すき間は pocket_clr_d で広げる
-ceiling_drop = 0.15;  // 挟みパーツの下面（AirTag の天井）を、ポケットの天井（pocket_top_z）から下げる量。増やすと AirTag を上から強く押さえる
+ceiling_drop = 1.45;  // 挟みパーツの下面（AirTag の天井）を、ポケットの天井（pocket_top_z）から下げる量。増やすと AirTag を上から強く押さえる。
+                      // 0.15 では振るとカチャカチャ鳴った（受け皿を広げたぶん AirTag が低く座る）。1.45 で鳴らなくなった（A1 mini ＋ PLA）
 thread_clr   = 0.5;   // ねじの半径方向すき間（0.35 では試し刷りで回すのがきつかった）
 thread_aclr  = 0.25;  // ねじの軸方向すき間（片側）
 
@@ -108,6 +109,7 @@ assert(pocket_open_d >= window_d - 0.001, "ポケットの下の開口がキャ�
 assert(bore_d >= airtag_d + 0.6, "キャップのめねじの内径が細く、AirTag が受け皿まで通らない（thread_major_d を大きくする）");
 assert(thread_wall >= 0.8, "円盤の空洞とねじの谷の間の肉厚が 0.8mm より薄い（thread_major_d を大きくする）");
 assert(stop_z > ledge_z && stop_z <= lip_h - 1, "head_h が大きすぎるか小さすぎる");
+assert(half_bot_z >= band_top_z + 1, "挟みパーツの下面が、キャップの受け皿の上端に近すぎる（ceiling_drop を小さくする）");
 assert(sleeve_clr > 0 && upper_od > thread_major_d, "挟みパーツの頭が、おねじより細くなる（sleeve_clr を小さくする）");
 
 // 頂点 apex_z・半径 R の球面の、半径 r での高さ
