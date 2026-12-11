@@ -3,10 +3,9 @@ include <../airtag_umbrella_holder.scad>
 part = "none";
 
 echo(str("DIMS{",
-    "\"body_bot_z\":", body_bot_z, ",\"lip_h\":", lip_h,
+    "\"pocket_bot_z\":", pocket_bot_z, ",\"half_bot_z\":", half_bot_z, ",\"lip_h\":", lip_h,
     ",\"cap_floor\":", cap_floor,
-    ",\"cap_inner_h\":", cap_inner_h, ",\"thread_pitch\":", thread_pitch,
-    ",\"airtag_d\":", airtag_d, ",\"airtag_h\":", airtag_h,
-    ",\"half_on_side\":", half_on_side, "}"));
+    ",\"thread_len\":", thread_len, ",\"head_h\":", head_h, ",\"thread_pitch\":", thread_pitch,
+    ",\"airtag_d\":", airtag_d, ",\"airtag_h\":", airtag_h, "}"));
 
 umbrella_dummy();

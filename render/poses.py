@@ -12,9 +12,9 @@ dims_path, out_dir = sys.argv[1:3]
 FPS = int(sys.argv[3]) if len(sys.argv) > 3 else 30
 d = json.load(open(dims_path))
 
-BODY_BOT = d['body_bot_z']                 # 本体の下端
-CAP_ASM = BODY_BOT - d['cap_floor']        # 組み付け後の、キャップの下面
-SCREW_LEN = d['cap_inner_h']               # ねじがかかってから締め終わるまでの長さ
+CAP_ASM = d['pocket_bot_z'] - d['cap_floor']   # 組み付け後の、キャップの下面
+SCREW_LEN = d['thread_len']                    # ねじがかかってから締め終わるまでの長さ（挟みパーツのおねじの長さ）
+AT_IN_CAP = d['cap_floor'] + 0.15              # 受け皿に入れた AirTag の下面の、キャップの下面からの高さ
 SCREW_DEG = SCREW_LEN / d['thread_pitch'] * 360
 
 # 分解図での位置
@@ -39,7 +39,7 @@ def lerp(a, b, t):
 def pose(halves=0.0, airtag=0.0, lift=0.0, screw=0.0, cam=0.0, spin=0.0, name=None):
     """各段の進み具合（0..1）から 1 フレームを作る。
 
-    halves：挟みパーツを閉じる / airtag：AirTag をポケットへ /
+    halves：挟みパーツを閉じる / airtag：AirTag をキャップの受け皿へ /
     lift：キャップをねじの入口まで持ち上げる / screw：回しながら締める /
     cam：カメラを組み上がりの画角へ / spin：組み上がりを 1 回転
     """
@@ -51,7 +51,7 @@ def pose(halves=0.0, airtag=0.0, lift=0.0, screw=0.0, cam=0.0, spin=0.0, name=No
             'umbrella': {},
             'half_a': {'y': SPREAD * (1 - halves)},
             'half_b': {'y': -SPREAD * (1 - halves)},
-            'airtag': {'z': lerp(AT_EXP, BODY_BOT + 0.15, airtag)},
+            'airtag': {'z': lerp(AT_EXP, cap_z + AT_IN_CAP, airtag)},   # 受け皿に入れたら、キャップといっしょに上がる
             'cap': {'z': cap_z, 'rz': rz},
         },
         'camera': c,
